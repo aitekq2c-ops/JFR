@@ -1,0 +1,46 @@
+services:
+  jfr-php:
+    build: .
+    image: jfr-call-reports-php:local
+    restart: unless-stopped
+    env_file:
+      - ${APP_ENV_FILE:-.env}
+    expose:
+      - "80"
+    volumes:
+      - php_sessions:/var/lib/php/sessions
+    networks:
+      traefik:
+        ipv4_address: 172.16.1.4
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-n8n_default}
+      - traefik.http.routers.jfr-php.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.jfr-php.entrypoints=websecure
+      - traefik.http.routers.jfr-php.tls=true
+      - traefik.http.routers.jfr-php.tls.certresolver=${TRAEFIK_CERT_RESOLVER}
+      - traefik.http.services.jfr-php.loadbalancer.server.port=80
+      - traefik.http.routers.jfr-php-http.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.jfr-php-http.entrypoints=web
+      - traefik.http.routers.jfr-php-http.middlewares=jfr-php-https
+      - traefik.http.middlewares.jfr-php-https.redirectscheme.scheme=https
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - "exit(@file_get_contents('http://127.0.0.1/healthz.php') === 'ok' ? 0 : 1);"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+networks:
+  traefik:
+    name: ${TRAEFIK_NETWORK:-n8n_default}
+    external: true
+
+volumes:
+  php_sessions:

@@ -1,0 +1,92 @@
+name: Deploy Jain Farms PHP app
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - php-app/**
+      - .github/workflows/deploy-php.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jfr-php-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.VPS_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configure pinned SSH host and deploy key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_SSH_KEY"
+          test -n "$VPS_KNOWN_HOSTS"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/jfr_deploy_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$RUNNER_TEMP/jfr_deploy_key" "$HOME/.ssh/known_hosts"
+
+      - name: Copy app files without touching VPS environment
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST"
+          test -n "$VPS_USER"
+          rsync -az \
+            --exclude='.env' \
+            --exclude='.git' \
+            --exclude='*.log' \
+            -e "ssh -i $RUNNER_TEMP/jfr_deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            ./php-app/ "$VPS_USER@$VPS_HOST:/opt/php-app/"
+
+      - name: Build, deploy, and check container health
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i "$RUNNER_TEMP/jfr_deploy_key" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd /opt/php-app
+          docker compose config --quiet
+          docker compose up -d --build jfr-php
+          container_id="$(docker compose ps -q jfr-php)"
+          test -n "$container_id"
+
+          for attempt in $(seq 1 45); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' "$container_id" 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then
+              echo "PHP container is healthy."
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker compose logs --tail=100 jfr-php
+              exit 1
+            fi
+            sleep 2
+          done
+
+          docker compose logs --tail=100 jfr-php
+          echo "PHP container did not become healthy before timeout." >&2
+          exit 1
+          REMOTE

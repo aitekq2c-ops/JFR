@@ -1,0 +1,7 @@
+.env
+.git
+README.md
+docker-compose*.yml
+compose.override.yaml
+*.log
+vendor

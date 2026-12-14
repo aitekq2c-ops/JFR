@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d31">
+  <title>Jain Farms | Call reports</title>
+  <link rel="stylesheet" href="styles.css?v=users-page-20261123">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">☎</div>
+      <div><h1>Jain Farms Call Reports</h1><p>Reservations team · Asia/Kolkata</p></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="auth-view" class="auth-layout" aria-labelledby="auth-title">
+      <aside class="welcome-panel">
+        <div class="welcome-mark" aria-hidden="true">JF</div>
+        <p class="welcome-kicker">Jain Farms Resorts</p>
+        <h2>Every call,<br>looked after.</h2>
+        <p>Review answered and missed calls, then follow up with care.</p>
+        <div class="welcome-footer"><span class="live-dot"></span> Private staff workspace</div>
+      </aside>
+
+      <section class="auth-card">
+        <div class="auth-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><path d="M12 14v3"></path></svg>
+        </div>
+
+        <div id="signin-panel">
+          <p class="eyebrow">Staff access</p>
+          <h2 id="auth-title">Welcome back</h2>
+          <p class="auth-copy">Sign in with your staff email and password to view call activity.</p>
+          <p class="security-note">Super admins sign in with their super-admin email and password. Admins can manage staff accounts, but only a super admin can create another super admin.</p>
+          <form id="login-form" class="form-stack">
+            <label class="field"><span>Email address</span><input id="login-email" name="email" type="email" autocomplete="username" required placeholder="name@jainfarms.com"></label>
+            <label class="field"><span>Password</span><span class="password-box"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button class="text-button password-toggle" type="button" data-target="login-password" aria-label="Show password">Show</button></span></label>
+            <p id="login-error" class="form-message error" role="alert" hidden></p>
+            <button id="login-submit" class="button primary full-width" type="submit">Sign in</button>
+          </form>
+          <p class="security-note"><span aria-hidden="true">●</span> Staff accounts and sessions are managed securely.</p>
+        </div>
+
+      </section>
+    </section>
+
+    <div id="reports-view" class="wrap" hidden>
+      <section class="toolbar" aria-label="Call report controls">
+        <div class="tabs" role="group" aria-label="Show calls">
+          <button class="tab" data-status="ALL" aria-pressed="true" type="button">All calls</button>
+          <button class="tab" data-status="ANSWERED" aria-pressed="false" type="button">Answered</button>
+          <button class="tab" data-status="MISSED" aria-pressed="false" type="button">Missed</button>
+        </div>
+        <span class="toolbar-spacer"></span>
+        <span id="account-chip" class="account-chip"></span>
+        <button id="manage-users" class="button" type="button" hidden>Manage users</button>
+        <button id="refresh" class="button primary" type="button">↻ Refresh</button>
+        <button id="sign-out" class="button quiet" type="button">Sign out</button>
+      </section>
+
+      <form id="filters" class="filters">
+        <label class="field"><span>From date</span><input id="from" name="from" type="date"></label>
+        <label class="field"><span>To date</span><input id="to" name="to" type="date"></label>
+        <label class="field search"><span>Search caller, number, or agent</span><input id="search" name="search" type="search" maxlength="100" placeholder="Type to search"></label>
+        <button class="button primary apply" type="submit">Apply filters</button>
+      </form>
+
+      <div id="report-alert" class="alert" role="alert" hidden></div>
+      <section class="summary" aria-label="Call totals">
+        <article class="stat"><span>Calls</span><strong id="total">—</strong></article>
+        <article class="stat"><span>Answered</span><strong id="answered">—</strong></article>
+        <article class="stat"><span>Missed</span><strong id="missed">—</strong></article>
+        <article class="stat"><span>Answer rate</span><strong id="rate">—</strong></article>
+      </section>
+
+      <section class="table-card" aria-labelledby="activity-title">
+        <div class="section-head"><div><p class="eyebrow">Reservations desk</p><h2 id="activity-title">Call activity</h2></div><span id="row-hint" class="hint" aria-live="polite">Loading calls…</span></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Date</th><th>Time (IST)</th><th>Status</th><th>Caller</th><th>Number</th><th>Agent</th><th>Duration</th><th>Recording</th></tr></thead><tbody id="rows"></tbody></table>
+          <div id="empty" class="empty" hidden><strong>No calls found</strong>Try another date range or search.</div>
+        </div>
+        <div id="truncated" class="footer-note" hidden>Showing the latest 250 matching calls. Narrow the date range to see fewer records.</div>
+      </section>
+
+
+      <footer class="page-footer">Jain Farms Resorts · Call records shown in India Standard Time</footer>
+    </div>
+      <section id="users-view" class="users-card users-page" aria-labelledby="users-title" hidden>
+        <div class="section-head users-heading"><div><p class="eyebrow">Access control</p><h2 id="users-title">User management</h2><p class="section-copy">Create staff accounts and manage their access.</p></div><div class="users-page-actions"><button id="close-users" class="button" type="button">Back to call reports</button><button id="users-sign-out" class="button quiet" type="button">Sign out</button></div></div>
+        <div id="users-alert" class="alert" role="alert" hidden></div>
+        <div class="users-grid">
+          <form id="create-user-form" class="user-form">
+            <h3>Create account</h3>
+            <label class="field"><span>Full name</span><input id="new-name" name="name" required maxlength="120"></label>
+            <label class="field"><span>Email address</span><input id="new-email" name="email" type="email" required></label>
+            <label class="field"><span>Role</span><select id="new-role" name="role" required><option value="user">User · view reports</option><option value="admin">Admin · manage users</option></select></label>
+            <label class="field"><span>Temporary password</span><input id="new-password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required><small>12–72 characters. Share it securely with the user.</small></label>
+            <p id="create-user-error" class="form-message error" role="alert" hidden></p>
+            <button class="button primary full-width" type="submit">Create account</button>
+          </form>
+          <div class="user-list-wrap">
+            <div class="user-list-head"><h3>Staff accounts</h3><span id="user-count" class="hint"></span></div>
+            <div class="table-wrap"><table class="user-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="user-rows"></tbody></table></div>
+            <div id="users-empty" class="empty" hidden><strong>No staff accounts yet</strong>Create the first account.</div>
+          </div>
+        </div>
+        <form id="edit-user-form" class="edit-user-form" hidden>
+          <input id="edit-id" type="hidden">
+          <div class="edit-heading"><div><p class="eyebrow">Account details</p><h3>Edit user</h3></div><button id="cancel-edit" class="button quiet" type="button">Cancel</button></div>
+          <div class="edit-fields">
+            <label class="field"><span>Full name</span><input id="edit-name" required maxlength="120"></label>
+            <label class="field"><span>Email address</span><input id="edit-email" type="email" required></label>
+            <label class="field"><span>Role</span><select id="edit-role" required></select></label>
+            <label class="check-field"><input id="edit-active" type="checkbox"><span>Account active</span></label>
+          </div>
+          <div class="edit-actions"><button class="button primary" type="submit">Save changes</button></div>
+        </form>
+        <form id="reset-password-form" class="reset-form" hidden>
+          <input id="reset-id" type="hidden">
+          <div class="edit-heading"><div><p class="eyebrow">Password reset</p><h3 id="reset-title">Set a new password</h3></div><button id="cancel-reset" class="button quiet" type="button">Cancel</button></div>
+          <label class="field"><span>New password</span><input id="reset-password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required><small>All active sessions for this account will end.</small></label>
+          <div class="edit-actions"><button class="button primary" type="submit">Change password</button></div>
+        </form>
+      </section>
+
+  </main>
+  <script src="app.js?v=php-cookie-session-1" defer></script>
+</body>
+</html>
