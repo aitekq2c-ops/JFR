@@ -44,26 +44,6 @@
           <p class="security-note"><span aria-hidden="true">●</span> Staff accounts and sessions are managed securely.</p>
         </div>
 
-        <div id="bootstrap-panel" hidden>
-          <p class="eyebrow">Super-admin setup</p>
-          <h2>Create a super admin</h2>
-          <p class="auth-copy">Create the first or recovery super-admin account when no active super admin exists. The existing reports sign-in authorizes setup; after creation, you will be signed in automatically. For later visits, use the super-admin email and password above.</p>
-          <div class="setup-block">
-            <p id="bootstrap-setup-status" class="setup-note">Before creating the first account, initialize the access tables in PostgreSQL.</p>
-            <button id="initialize-access" class="button" type="button">Prepare access database</button>
-          </div>
-          <form id="bootstrap-form" class="form-stack">
-            <label class="field"><span>Current reports username</span><input id="bootstrap-username" name="username" autocomplete="username" value="reports" required></label>
-            <label class="field"><span>Current reports password</span><span class="password-box"><input id="bootstrap-password" name="currentPassword" type="password" autocomplete="current-password" required><button class="text-button password-toggle" type="button" data-target="bootstrap-password" aria-label="Show password">Show</button></span></label>
-            <div class="field-divider"></div>
-            <label class="field"><span>Super-admin name</span><input id="bootstrap-name" name="name" autocomplete="name" required maxlength="120"></label>
-            <label class="field"><span>Super-admin email</span><input id="bootstrap-email" name="email" type="email" autocomplete="email" required></label>
-            <label class="field"><span>Super-admin password</span><span class="password-box"><input id="bootstrap-new-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required><button class="text-button password-toggle" type="button" data-target="bootstrap-new-password" aria-label="Show password">Show</button></span><small>Use 12–72 characters.</small></label>
-            <p id="bootstrap-error" class="form-message error" role="alert" hidden></p>
-            <button id="bootstrap-submit" class="button primary full-width" type="submit" disabled>Set up super admin</button>
-          </form>
-          <p class="security-note">A verified reports sign-in is required. Setup closes while an active super admin exists. Admins cannot create or promote super admins through Manage users.</p>
-        </div>
       </section>
     </section>
 
@@ -147,6 +127,6 @@
       </section>
 
   </main>
-  <script src="app.js?v=session-restore-retry-20261214" defer></script>
+  <script src="app.js?v=login-only-20261214" defer></script>
 </body>
 </html>

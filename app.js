@@ -1,7 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
 const AUTH_API_URL = 'https://n8n.srv1864214.hstgr.cloud/webhook/jfr-call-report-auth';
-const BOOTSTRAP_API_URL = 'https://n8n.srv1864214.hstgr.cloud/webhook/jfr-call-report-bootstrap';
-const INIT_API_URL = 'https://n8n.srv1864214.hstgr.cloud/webhook/jfr-call-report-init';
 const REPORTS_API_URL = 'https://n8n.srv1864214.hstgr.cloud/webhook/jfr-call-reports';
 const SESSION_STORAGE_KEY = 'jfr-call-reports-session';
 
@@ -124,58 +122,18 @@ function showLogin() {
   $('#users-view').hidden = true;
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   $('#login-password').value = '';
-  $('#bootstrap-password').value = '';
-  $('#bootstrap-new-password').value = '';
 }
 
 async function checkBootstrap() {
   try {
     const result = await postAuth('bootstrap_status', {}, '');
-    $('#bootstrap-panel').hidden = !result.needsBootstrap;
-    $('#signin-panel').hidden = !!result.needsBootstrap;
     if (result.needsBootstrap) {
-      $('#bootstrap-setup-status').textContent = 'Apply the account setup update before creating the first or recovery super admin.';
-      $('#initialize-access').textContent = 'Apply access setup update';
-      $('#initialize-access').disabled = false;
-      $('#bootstrap-submit').disabled = true;
-      setMessage($('#bootstrap-error'), '');
+      setMessage($('#login-error'), 'Staff access is not initialized. Contact the site administrator.');
     }
-  } catch (error) {
-    $('#bootstrap-panel').hidden = true;
-    $('#signin-panel').hidden = false;
+  } catch {
+    // Keep the public page on staff sign-in if the status check is unavailable.
   }
 }
-
-$('#initialize-access').addEventListener('click', async () => {
-  const button = $('#initialize-access');
-  const username = $('#bootstrap-username').value.trim();
-  const password = $('#bootstrap-password').value;
-  if (!username || !password) {
-    setMessage($('#bootstrap-error'), 'Enter the existing reports username and password first.');
-    return;
-  }
-  setMessage($('#bootstrap-error'), '');
-  setBusy(button, true, 'Preparing…');
-  let initialized = false;
-  try {
-    const headers = authHeaders('');
-    const bytes = new TextEncoder().encode(username + ':' + password);
-    headers.Authorization = 'Basic ' + btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
-    const response = await fetch(INIT_API_URL, { method: 'POST', headers, cache: 'no-store', body: '{}' });
-    await readJson(response);
-    $('#bootstrap-setup-status').textContent = 'PostgreSQL access tables are ready. Create the first super admin below.';
-    initialized = true;
-    $('#bootstrap-submit').disabled = false;
-    setMessage($('#bootstrap-error'), '');
-  } catch (error) {
-    setMessage($('#bootstrap-error'), error.message || 'Could not initialize the access tables.');
-  } finally {
-    if (initialized) {
-      button.textContent = 'Access database ready';
-      button.disabled = true;
-    } else setBusy(button, false);
-  }
-});
 
 $('#login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -191,34 +149,6 @@ $('#login-form').addEventListener('submit', async (event) => {
     showAuthenticatedView(result.user);
   } catch (error) {
     setMessage($('#login-error'), error.message || 'Could not sign in.');
-  } finally { setBusy(button, false); }
-});
-
-$('#bootstrap-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const button = $('#bootstrap-submit');
-  setMessage($('#bootstrap-error'), '');
-  setBusy(button, true, 'Setting up…');
-  try {
-    const username = $('#bootstrap-username').value.trim();
-    const password = $('#bootstrap-password').value;
-    const headers = authHeaders('');
-    const bytes = new TextEncoder().encode(username + ':' + password);
-    headers.Authorization = 'Basic ' + btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
-    const response = await fetch(BOOTSTRAP_API_URL, {
-      method: 'POST', headers, cache: 'no-store',
-      body: JSON.stringify({
-        name: $('#bootstrap-name').value.trim(),
-        email: $('#bootstrap-email').value.trim(),
-        password: $('#bootstrap-new-password').value
-      })
-    });
-    const result = await readJson(response);
-    storeSessionToken(result.token);
-    $('#bootstrap-form').reset();
-    showAuthenticatedView(result.user);
-  } catch (error) {
-    setMessage($('#bootstrap-error'), error.message || 'Could not complete first-time setup.');
   } finally { setBusy(button, false); }
 });
 
