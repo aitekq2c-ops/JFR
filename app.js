@@ -122,14 +122,8 @@ async function checkBootstrap() {
       setMessage($('#bootstrap-error'), '');
     }
   } catch (error) {
-    $('#bootstrap-panel').hidden = false;
-    $('#signin-panel').hidden = true;
-    $('#initialize-access').disabled = false;
-    $('#bootstrap-submit').disabled = true;
-    $('#bootstrap-setup-status').textContent = 'Access setup is not initialized yet. Use the existing reports sign-in below to prepare the PostgreSQL access tables.';
-    setMessage($('#bootstrap-error'), /unexpected response/i.test(error.message)
-      ? 'First-time access setup is required. Enter the existing reports sign-in and prepare the database below.'
-      : (error.message || 'Unable to connect to the sign-in service.'));
+    $('#bootstrap-panel').hidden = true;
+    $('#signin-panel').hidden = false;
   }
 }
 
