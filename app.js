@@ -49,7 +49,10 @@ async function readJson(response) {
   const text = await response.text();
   let body;
   try { body = text ? JSON.parse(text) : {}; }
-  catch { throw new Error('The reports service returned an unexpected response. Check the n8n webhook URL and response format.'); }
+  catch {
+    if (!response.ok) throw new Error('Request failed (' + response.status + ').');
+    throw new Error('The reports service returned an unexpected response. Check the n8n webhook URL and response format.');
+  }
   if (!response.ok) throw new Error(body.error || 'Request failed (' + response.status + ').');
   return body;
 }
@@ -60,6 +63,22 @@ async function postAuth(action, payload = {}, token = sessionToken) {
     body: JSON.stringify({ action, ...payload })
   });
   return readJson(response);
+}
+
+function isTransientSessionCheckError(error) {
+  return error instanceof TypeError || /request failed \((502|503|504)\)/i.test(error.message);
+}
+
+async function verifySavedSession(token) {
+  const retryDelays = [400, 1200];
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await postAuth('me', {}, token);
+    } catch (error) {
+      if (attempt >= retryDelays.length || !isTransientSessionCheckError(error)) throw error;
+      await new Promise((resolve) => window.setTimeout(resolve, retryDelays[attempt]));
+    }
+  }
 }
 
 function setBusy(button, busy, busyText) {
@@ -401,7 +420,7 @@ async function restoreSession() {
 
   sessionToken = token;
   try {
-    const result = await postAuth('me', {}, token);
+    const result = await verifySavedSession(token);
     if (!result.user) throw new Error('The saved sign-in could not be verified.');
     showAuthenticatedView(result.user);
   } catch (error) {
@@ -410,7 +429,7 @@ async function restoreSession() {
       setMessage($('#login-error'), 'Your session expired. Sign in again.');
       return;
     }
-    setMessage($('#login-error'), 'Could not verify saved sign-in. Refresh to retry.');
+    setMessage($('#login-error'), 'Could not reach the reports service. Your saved sign-in is still stored; refresh to retry.');
   }
 }
 
