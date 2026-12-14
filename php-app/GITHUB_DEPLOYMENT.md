@@ -43,13 +43,14 @@ Repository secrets:
 | `VPS_SSH_KEY` | Private half of the deployment key |
 | `VPS_KNOWN_HOSTS` | Verified SSH host-key line for `200.141.7.30` |
 
-Verify the VPS SSH host-key fingerprint in its console with:
+In the VPS console, print the SSH host fingerprint and the known-hosts line:
 
 ```bash
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+awk '{print "200.141.7.30 " $0}' /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
-Compare it with the fingerprint from the local `ssh-keyscan` result before saving the matching host-key line as `VPS_KNOWN_HOSTS`. Do not use unverified `ssh-keyscan` output.
+Use the second command's output as the `VPS_KNOWN_HOSTS` secret. The public key line is safe to share; never share the private deployment key.
 
 Keep the database `.env` only on the VPS. The workflow excludes `.env` during file sync. Do not enable deployment until the deploy account can connect, write `/opt/php-app`, run Docker Compose, and the host key is verified.
 
