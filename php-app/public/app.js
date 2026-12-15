@@ -136,12 +136,19 @@ document.querySelectorAll('.password-toggle').forEach((button) => {
   });
 });
 
+const reportDateFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric'
+});
+const reportTimeFormatter = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+});
+
 const dateTime = (input) => {
   const date = new Date(input);
   if (Number.isNaN(date.getTime())) return { date: '—', time: '—' };
   return {
-    date: new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(date),
-    time: new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(date)
+    date: reportDateFormatter.format(date),
+    time: reportTimeFormatter.format(date)
   };
 };
 
