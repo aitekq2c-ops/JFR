@@ -64,8 +64,8 @@ matching AS (
   LEFT JOIN public.customers AS c ON c.customer_id = l.customer_id
   CROSS JOIN input AS i
   WHERE l.call_type IN ('answered', 'missed')
-    AND (i.from_date IS NULL OR (l.call_at AT TIME ZONE 'Asia/Kolkata')::date >= i.from_date)
-    AND (i.to_date IS NULL OR (l.call_at AT TIME ZONE 'Asia/Kolkata')::date <= i.to_date)
+    AND (i.from_date IS NULL OR l.call_at >= (i.from_date::timestamp AT TIME ZONE 'Asia/Kolkata'))
+    AND (i.to_date IS NULL OR l.call_at < ((i.to_date + 1)::timestamp AT TIME ZONE 'Asia/Kolkata'))
     AND (i.search_text = '' OR strpos(
       LOWER(CONCAT_WS(' ', COALESCE(c.customer_name, ''), COALESCE(l.raw_payload->>'name', ''),
         COALESCE(l.customer_number, ''), COALESCE(l.agent, ''), COALESCE(l.raw_payload->>'agent', ''),
@@ -79,19 +79,17 @@ stats AS (
          COUNT(*) FILTER (WHERE call_type = 'MISSED')::integer AS missed
   FROM matching
 ),
-visible AS (
+visible_limited AS (
   SELECT m.*
   FROM matching AS m
   CROSS JOIN input AS i
   WHERE i.status_filter = 'ALL' OR m.call_type = i.status_filter
   ORDER BY m.call_at DESC, m.call_id DESC
-  LIMIT 250
+  LIMIT 251
 ),
-visible_count AS (
-  SELECT COUNT(*)::integer AS shown
-  FROM matching AS m
-  CROSS JOIN input AS i
-  WHERE i.status_filter = 'ALL' OR m.call_type = i.status_filter
+visible AS (
+  SELECT *, ROW_NUMBER() OVER (ORDER BY call_at DESC, call_id DESC) AS row_number
+  FROM visible_limited
 ),
 row_list AS (
   SELECT COALESCE(jsonb_agg(jsonb_build_object(
@@ -102,7 +100,8 @@ row_list AS (
     'agent', agent,
     'durationSeconds', duration_seconds,
     'recordingUrl', recording_url
-  ) ORDER BY call_at DESC, call_id DESC), '[]'::jsonb) AS rows
+  ) ORDER BY call_at DESC, call_id DESC) FILTER (WHERE row_number <= 250), '[]'::jsonb) AS rows,
+         COALESCE(MAX(row_number) > 250, FALSE) AS truncated
   FROM visible
 )
 SELECT rl.rows,
@@ -112,10 +111,9 @@ SELECT rl.rows,
        CASE WHEN s.total = 0 THEN 0
             ELSE ROUND((s.answered * 100.0 / s.total)::numeric, 1)
        END AS "answerRate",
-       (vc.shown > 250) AS truncated
+       rl.truncated
 FROM stats AS s
-CROSS JOIN row_list AS rl
-CROSS JOIN visible_count AS vc;
+CROSS JOIN row_list AS rl;
 SQL;
 
     $statement = db()->prepare($sql);

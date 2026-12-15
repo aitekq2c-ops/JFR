@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" role="img" aria-labelledby="title desc">
+  <title id="title">Jain Farms Call Reports — complete data flow</title>
+  <desc id="desc">TeleCMI call ingestion, the staff website sign-in and report retrieval flow, PostgreSQL storage, and security boundaries.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f3f6f2}.panel{fill:#fff;stroke:#d8e3dc;stroke-width:2}.lane{fill:#e9f1eb}
+      .green{fill:#123d31}.green2{fill:#e1f0e8;stroke:#1a5a46;stroke-width:2}
+      .soft{fill:#f7faf7;stroke:#b8ccc0;stroke-width:2}.blue{fill:#eaf2fb;stroke:#6286aa;stroke-width:2}
+      .dashed{fill:#fbfcfb;stroke:#739082;stroke-width:2;stroke-dasharray:9 7}
+      .t{font:600 25px Arial, sans-serif;fill:#173b31}.s{font:400 19px Arial, sans-serif;fill:#52675d}
+      .h{font:700 34px Arial, sans-serif;fill:#fff}.title{font:700 42px Arial, sans-serif;fill:#123d31}
+      .sub{font:400 21px Arial, sans-serif;fill:#52675d}.laneText{font:700 24px Arial,sans-serif;fill:#123d31;letter-spacing:1px}
+      .small{font:400 17px Arial,sans-serif;fill:#52675d}.white{fill:#fff}.arrow{fill:none;stroke:#1a5a46;stroke-width:4;marker-end:url(#arrow)}
+      .return{fill:none;stroke:#477b69;stroke-width:3;stroke-dasharray:9 7;marker-end:url(#arrowLight)}
+      .badge{font:700 17px Arial,sans-serif;fill:#123d31}.center{text-anchor:middle}
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12z" fill="#1a5a46"/></marker>
+    <marker id="arrowLight" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12z" fill="#477b69"/></marker>
+  </defs>
+  <rect class="bg" width="1800" height="1320"/>
+
+  <text x="70" y="76" class="title">Jain Farms Call Reports</text>
+  <text x="70" y="112" class="sub">Verified website, n8n, and PostgreSQL data flow</text>
+  <rect x="70" y="142" width="1660" height="48" rx="14" class="green"/>
+  <text x="900" y="174" class="h center" style="font-size:22px">1 · CALL DATA INGESTION</text>
+
+  <!-- Live CDR path: source -> n8n webhook -> PostgreSQL -->
+  <rect x="70" y="218" width="240" height="142" rx="20" class="green2"/>
+  <text x="190" y="270" class="t center">TeleCMI</text>
+  <text x="190" y="306" class="s center">Live call detail record</text>
+  <text x="190" y="334" class="small center">CDR webhook</text>
+
+  <rect x="380" y="218" width="390" height="142" rx="20" class="green2"/>
+  <text x="575" y="265" class="t center">n8n · TeleCMI CDR Webhook</text>
+  <text x="575" y="302" class="s center">Normalize fields and classify call</text>
+  <text x="575" y="331" class="small center">Persist TeleCMI CDR</text>
+
+  <rect x="850" y="218" width="350" height="142" rx="20" class="green2"/>
+  <text x="1025" y="265" class="t center">PostgreSQL</text>
+  <text x="1025" y="302" class="s center">call_logs · customers</text>
+  <text x="1025" y="331" class="small center">Report source tables</text>
+
+  <rect x="1300" y="218" width="360" height="142" rx="20" class="soft"/>
+  <text x="1480" y="265" class="t center">Google Sheets</text>
+  <text x="1480" y="302" class="s center">All_Calls</text>
+  <text x="1480" y="331" class="small center">Secondary sync</text>
+
+  <path class="arrow" d="M310 289H375"/>
+  <path class="arrow" d="M770 289H845"/>
+  <path class="arrow" d="M1200 289H1295"/>
+
+  <!-- Scheduled legacy/supplemental sheet path, kept distinct from report DB feed -->
+  <rect x="70" y="420" width="240" height="108" rx="18" class="soft"/>
+  <text x="190" y="461" class="t center" style="font-size:21px">Every 1 minute</text>
+  <text x="190" y="491" class="s center">n8n schedule trigger</text>
+  <rect x="380" y="420" width="390" height="108" rx="18" class="soft"/>
+  <text x="575" y="461" class="t center" style="font-size:21px">Fetch TeleCMI Calls</text>
+  <text x="575" y="491" class="s center">Qualify latest callers</text>
+  <rect x="850" y="420" width="350" height="108" rx="18" class="soft"/>
+  <text x="1025" y="461" class="t center" style="font-size:21px">Google Sheets</text>
+  <text x="1025" y="491" class="s center">Answered_Calls · Missed_Calls</text>
+  <path class="arrow" d="M310 474H375"/>
+  <path class="arrow" d="M770 474H845"/>
+  <text x="1380" y="454" class="small">Separate sheet sync path.</text>
+  <text x="1380" y="480" class="small">Website reports read PostgreSQL.</text>
+
+  <rect x="70" y="564" width="1660" height="48" rx="14" class="green"/>
+  <text x="900" y="596" class="h center" style="font-size:22px">2 · WEBSITE SIGN-IN, SESSION, AND REPORTS</text>
+
+  <!-- Website client -->
+  <rect x="70" y="650" width="380" height="300" rx="22" class="panel"/>
+  <rect x="70" y="650" width="380" height="62" rx="22" class="green"/>
+  <path d="M70 690h380v22H70z" class="green"/>
+  <text x="260" y="690" class="h center" style="font-size:24px">Staff Browser</text>
+  <text x="260" y="758" class="t center">Jain Farms Call Reports</text>
+  <text x="260" y="793" class="s center">HTML · CSS · JavaScript</text>
+  <line x1="105" y1="821" x2="415" y2="821" stroke="#d8e3dc" stroke-width="2"/>
+  <text x="260" y="855" class="s center">Login: email + password over HTTPS</text>
+  <text x="260" y="886" class="s center">Bearer token stored in sessionStorage</text>
+  <text x="260" y="917" class="small center">Same-tab refresh restores via action “me”</text>
+
+  <!-- n8n API boundary -->
+  <rect x="660" y="650" width="450" height="300" rx="22" class="panel"/>
+  <rect x="660" y="650" width="450" height="62" rx="22" class="green"/>
+  <path d="M660 690h450v22H660z" class="green"/>
+  <text x="885" y="690" class="h center" style="font-size:24px">n8n · HTTPS API boundary</text>
+  <rect x="685" y="738" width="400" height="82" rx="14" class="green2"/>
+  <text x="885" y="773" class="t center" style="font-size:21px">Auth webhook</text>
+  <text x="885" y="800" class="small center">/webhook/jfr-call-report-auth</text>
+  <rect x="685" y="840" width="400" height="82" rx="14" class="blue"/>
+  <text x="885" y="875" class="t center" style="font-size:21px">Reports webhook</text>
+  <text x="885" y="902" class="small center">/webhook/jfr-call-reports</text>
+
+  <!-- database -->
+  <rect x="1310" y="650" width="420" height="300" rx="22" class="panel"/>
+  <rect x="1310" y="650" width="420" height="62" rx="22" class="green"/>
+  <path d="M1310 690h420v22h-420z" class="green"/>
+  <text x="1520" y="690" class="h center" style="font-size:24px">PostgreSQL · private</text>
+  <rect x="1335" y="738" width="370" height="82" rx="14" class="soft"/>
+  <text x="1520" y="773" class="t center" style="font-size:21px">Staff access</text>
+  <text x="1520" y="800" class="small center">users · hashed sessions · 8h</text>
+  <rect x="1335" y="840" width="370" height="82" rx="14" class="soft"/>
+  <text x="1520" y="875" class="t center" style="font-size:21px">Call report data</text>
+  <text x="1520" y="902" class="small center">call_logs · customers</text>
+
+  <!-- arrows between browser, n8n, postgres -->
+  <path class="arrow" d="M450 765H655"/>
+  <text x="552" y="746" class="small center">POST login / me</text>
+  <path class="return" d="M660 800H455"/>
+  <text x="552" y="830" class="small center">user + token / error</text>
+  <path class="arrow" d="M1110 780H1305"/>
+  <text x="1207" y="758" class="small center">validate user/session</text>
+  <path class="return" d="M1308 810H1115"/>
+  <text x="1212" y="837" class="small center">auth result</text>
+
+  <path class="arrow" d="M450 885H655"/>
+  <text x="552" y="868" class="small center">GET filters + Bearer</text>
+  <path class="arrow" d="M1110 890H1305"/>
+  <text x="1207" y="868" class="small center">check session + query</text>
+  <path class="return" d="M1308 930C1060 1000 680 1000 455 930"/>
+  <text x="850" y="988" class="small center">JSON rows + totals return to the dashboard</text>
+
+  <!-- optional setup -->
+  <rect x="70" y="1030" width="1660" height="110" rx="18" class="dashed"/>
+  <text x="105" y="1072" class="t" style="font-size:21px">One-time setup</text>
+  <text x="105" y="1105" class="small">Initial super-admin + access tables</text>
+  <rect x="660" y="1050" width="450" height="68" rx="14" class="green2"/>
+  <text x="885" y="1093" class="t center" style="font-size:20px">n8n setup webhooks</text>
+  <path class="return" d="M1115 1084H1300"/>
+  <rect x="1310" y="1050" width="420" height="68" rx="14" class="soft"/>
+  <text x="1520" y="1093" class="t center" style="font-size:20px">PostgreSQL access tables</text>
+
+  <rect x="70" y="1180" width="1660" height="76" rx="18" class="green"/>
+  <text x="900" y="1227" class="h center" style="font-size:25px">Browser never connects directly to PostgreSQL · all database access stays behind n8n</text>
+</svg>

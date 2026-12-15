@@ -24,11 +24,11 @@ n8n uses the `Postgres account 2` credential. It must remain in n8n. The API all
 
 1. Deploy the static site files to `https://jfr.aitekq2c.in/`.
 2. Open the site. If the PostgreSQL access tables are missing, the setup panel appears.
-3. Enter the existing reports Basic Auth username and password (the username has been `reports`) and select **Prepare access database**. The protected init webhook applies `migrations/001_report_access.sql` through n8n.
-4. Enter the new super-admin name, email, and password (12–72 characters), then select **Set up super admin**.
-5. Sign in with that email and password. Create further staff from **Manage users**.
+3. When the super-admin setup panel appears, enter the current reports Basic Auth username and password, then select **Apply access setup update**. The protected init webhook applies `migrations/001_report_access.sql` through n8n before account creation.
+4. When no active super admin exists, enter the new super-admin name, email, and password (12–72 characters), then select **Set up super admin**. A verified reports sign-in is required, and setup closes when an active super admin exists.
+5. The new super admin is signed in automatically. On later visits, sign in at `https://jfr.aitekq2c.in/` with that super-admin email and password. Only a super admin can create another super admin; admins can create admin and user accounts from **Manage users**.
 
-The setup is one-time: bootstrap is rejected once any account exists. If the current Basic Auth password has changed, use the current credential configured for `JFR Call Reports Staff Login`.
+If the current Basic Auth password has changed, use the current credential configured for `JFR Call Reports Staff Login`. An admin cannot create or promote a super admin through user management; only a super admin can do that. The protected bootstrap path creates a super admin only when no active super admin exists.
 
 ## Roles and security
 
@@ -36,7 +36,7 @@ The setup is one-time: bootstrap is rejected once any account exists. If the cur
 - `admin` can create and manage `admin` and `user` accounts, but cannot access or assign the `super_admin` role.
 - `user` can view call reports only.
 - Passwords are hashed in PostgreSQL using `pgcrypto` bcrypt; plaintext passwords and hashes are never returned.
-- Session tokens are random, expire after eight hours, and only their SHA-256 hashes are stored in PostgreSQL. The browser keeps the current token in memory only; reloading the page requires signing in again.
+- Session tokens are random, expire after eight hours, and only their SHA-256 hashes are stored in PostgreSQL. The browser keeps the token in tab-scoped session storage so page refreshes retain sign-in; closing the tab or signing out clears it.
 - Password reset and account deactivation revoke the affected account's sessions. At least one active super admin is preserved.
 
 ## Deploy

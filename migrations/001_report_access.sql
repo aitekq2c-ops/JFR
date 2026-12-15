@@ -89,6 +89,7 @@ DECLARE
   v_actor record;
   v_target public.jfr_report_users%ROWTYPE;
   v_user public.jfr_report_users%ROWTYPE;
+  v_user_summary record;
   v_token text;
   v_attempt public.jfr_report_login_attempts%ROWTYPE;
   v_lock timestamptz;
@@ -100,7 +101,14 @@ BEGIN
   IF v_action = 'bootstrap_status' THEN
     RETURN jsonb_build_object(
       'statusCode', 200,
-      'body', jsonb_build_object('needsBootstrap', NOT EXISTS (SELECT 1 FROM public.jfr_report_users))
+      'body', jsonb_build_object(
+        'needsBootstrap', NOT EXISTS (
+          SELECT 1
+            FROM public.jfr_report_users
+           WHERE role = 'super_admin'
+             AND is_active
+        )
+      )
     );
   END IF;
 
@@ -109,8 +117,13 @@ BEGIN
       RETURN jsonb_build_object('statusCode', 403, 'body', jsonb_build_object('error', 'Initial setup is not authorized.'));
     END IF;
     PERFORM pg_advisory_xact_lock(hashtext('jfr-report-bootstrap'));
-    IF EXISTS (SELECT 1 FROM public.jfr_report_users) THEN
-      RETURN jsonb_build_object('statusCode', 409, 'body', jsonb_build_object('error', 'Initial setup is already complete. Sign in instead.'));
+    IF EXISTS (
+      SELECT 1
+        FROM public.jfr_report_users
+       WHERE role = 'super_admin'
+         AND is_active
+    ) THEN
+      RETURN jsonb_build_object('statusCode', 409, 'body', jsonb_build_object('error', 'An active super admin already exists. Sign in instead.'));
     END IF;
     IF v_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
        OR length(v_name) NOT BETWEEN 1 AND 120
@@ -213,10 +226,10 @@ BEGIN
     END IF;
     INSERT INTO public.jfr_report_users (full_name, email, role, password_hash, created_by)
     VALUES (v_name, v_email, v_role, crypt(v_password, gen_salt('bf', 12)), v_actor.user_id)
-    RETURNING user_id, full_name, email, role, is_active, created_at, last_login_at INTO v_user;
+    RETURNING user_id, full_name, email, role, is_active, created_at, last_login_at INTO v_user_summary;
     RETURN jsonb_build_object('statusCode', 201, 'body', jsonb_build_object('user', jsonb_build_object(
-      'id', v_user.user_id, 'name', v_user.full_name, 'email', v_user.email, 'role', v_user.role,
-      'active', v_user.is_active, 'createdAt', v_user.created_at, 'lastLoginAt', v_user.last_login_at
+      'id', v_user_summary.user_id, 'name', v_user_summary.full_name, 'email', v_user_summary.email, 'role', v_user_summary.role,
+      'active', v_user_summary.is_active, 'createdAt', v_user_summary.created_at, 'lastLoginAt', v_user_summary.last_login_at
     )));
   ELSIF v_action IN ('update_user', 'reset_password') THEN
     IF v_actor.role NOT IN ('super_admin', 'admin') THEN
@@ -273,13 +286,13 @@ BEGIN
     UPDATE public.jfr_report_users
        SET full_name = v_name, email = v_email, role = v_role, is_active = v_active, updated_at = now()
      WHERE user_id = v_target_id
-    RETURNING user_id, full_name, email, role, is_active, created_at, last_login_at INTO v_user;
+    RETURNING user_id, full_name, email, role, is_active, created_at, last_login_at INTO v_user_summary;
     IF NOT v_active THEN
       DELETE FROM public.jfr_report_sessions WHERE user_id = v_target_id;
     END IF;
     RETURN jsonb_build_object('statusCode', 200, 'body', jsonb_build_object('user', jsonb_build_object(
-      'id', v_user.user_id, 'name', v_user.full_name, 'email', v_user.email, 'role', v_user.role,
-      'active', v_user.is_active, 'createdAt', v_user.created_at, 'lastLoginAt', v_user.last_login_at
+      'id', v_user_summary.user_id, 'name', v_user_summary.full_name, 'email', v_user_summary.email, 'role', v_user_summary.role,
+      'active', v_user_summary.is_active, 'createdAt', v_user_summary.created_at, 'lastLoginAt', v_user_summary.last_login_at
     )));
   END IF;
 
