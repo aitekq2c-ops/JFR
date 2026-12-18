@@ -198,11 +198,9 @@ async function loadCalls() {
     $('#rows').innerHTML = calls.map((call) => {
       const when = dateTime(call.callAt);
       const answered = String(call.callType).toUpperCase() === 'ANSWERED';
-      const recordingUrl = /^https:\/\//i.test(String(call.recordingUrl || '')) ? String(call.recordingUrl) : '';
       return '<tr><td>' + escapeHtml(when.date) + '</td><td>' + escapeHtml(when.time) + '</td><td><span class="status ' + (answered ? 'answered' : 'missed') + '">' +
         (answered ? 'Answered' : 'Missed') + '</span></td><td>' + escapeHtml(call.customerName || 'Unknown caller') + '</td><td class="phone">' + escapeHtml(call.customerNumber || '—') +
-        '</td><td>' + escapeHtml(call.agent || '—') + '</td><td>' + escapeHtml(duration(call.durationSeconds)) + '</td><td>' +
-        (recordingUrl ? '<a class="recording" href="' + escapeHtml(recordingUrl) + '" target="_blank" rel="noopener noreferrer">Open</a>' : '—') + '</td></tr>';
+        '</td><td>' + escapeHtml(call.agent || '—') + '</td><td>' + escapeHtml(duration(call.durationSeconds)) + '</td></tr>';
     }).join('');
     $('#empty').hidden = calls.length > 0;
     $('#truncated').hidden = !body.truncated;
