@@ -36,8 +36,10 @@ If the current Basic Auth password has changed, use the current credential confi
 - `admin` can create and manage `admin` and `user` accounts, but cannot access or assign the `super_admin` role.
 - `user` can view call reports only.
 - Passwords are hashed in PostgreSQL using `pgcrypto` bcrypt; plaintext passwords and hashes are never returned.
-- Session tokens are random, expire after eight hours, and only their SHA-256 hashes are stored in PostgreSQL. The browser keeps the token in tab-scoped session storage so page refreshes retain sign-in; closing the tab or signing out clears it.
+- Session tokens are random, expire after eight hours without activity, and only their SHA-256 hashes are stored in PostgreSQL. Authenticated activity renews the timeout. The browser keeps the token in tab-scoped session storage so page refreshes retain sign-in; closing the tab or signing out clears it.
 - Password reset and account deactivation revoke the affected account's sessions. At least one active super admin is preserved.
+
+For an existing database, apply `migrations/003_report_session_idle_timeout.sql` once as a database owner. Pushing the migration file does not apply it to PostgreSQL.
 
 ## Deploy
 

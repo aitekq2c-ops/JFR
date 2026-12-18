@@ -62,7 +62,8 @@ RETURNS TABLE (user_id uuid, full_name text, email text, role text)
 LANGUAGE sql
 AS $$
   UPDATE public.jfr_report_sessions AS s
-     SET last_seen_at = now()
+     SET last_seen_at = now(),
+         expires_at = now() + interval '8 hours'
     FROM public.jfr_report_users AS u
    WHERE s.user_id = u.user_id
      AND u.is_active
