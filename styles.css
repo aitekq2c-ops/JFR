@@ -94,6 +94,7 @@ tbody tr:hover { background: #f9fbf9; }
 .status { display: inline-flex; padding: 4px 8px; border-radius: 99px; font-size: 10px; font-weight: 750; }
 .status.answered { color: #216343; background: #e6f2e9; }
 .status.missed { color: #a43a36; background: #fbeae7; }
+.phone { font-variant-numeric: tabular-nums; }
 .empty { padding: 32px 16px; color: var(--muted); font-size: 12px; text-align: center; }
 .empty strong { display: block; margin-bottom: 5px; color: #30473a; font-size: 13px; }
 .alert { margin: 12px 14px; padding: 10px 12px; border-radius: 8px; font-size: 12px; }

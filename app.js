@@ -199,7 +199,8 @@ async function loadCalls() {
       const when = dateTime(call.callAt);
       const answered = String(call.callType).toUpperCase() === 'ANSWERED';
       return '<tr><td>' + escapeHtml(when.date) + '</td><td>' + escapeHtml(when.time) + '</td><td><span class="status ' + (answered ? 'answered' : 'missed') + '">' +
-        (answered ? 'Answered' : 'Missed') + '</span></td><td>' + escapeHtml(call.agent || '—') + '</td><td>' + escapeHtml(duration(call.durationSeconds)) + '</td></tr>';
+        (answered ? 'Answered' : 'Missed') + '</span></td><td class="phone">' + escapeHtml(call.customerNumber || '—') + '</td><td>' +
+        escapeHtml(call.agent || '—') + '</td><td>' + escapeHtml(duration(call.durationSeconds)) + '</td></tr>';
     }).join('');
     $('#empty').hidden = calls.length > 0;
     $('#truncated').hidden = !body.truncated;
