@@ -254,7 +254,10 @@ async function loadUsers() {
   setMessage($('#users-alert'), '');
   try {
     const result = await postAuth('list_users');
-    const users = Array.isArray(result.users) ? result.users : [];
+    const allUsers = Array.isArray(result.users) ? result.users : [];
+    const users = currentUser.role === 'admin'
+      ? allUsers.filter((user) => user.role !== 'super_admin')
+      : allUsers;
     $('#user-count').textContent = users.length + (users.length === 1 ? ' account' : ' accounts');
     $('#users-empty').hidden = users.length > 0;
     $('#user-rows').innerHTML = users.map((user) => {
